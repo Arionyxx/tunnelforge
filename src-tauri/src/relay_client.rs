@@ -1,5 +1,5 @@
 use anyhow::{anyhow, bail, Context, Result};
-use std::{collections::HashMap, sync::Arc};
+use std::{collections::HashMap, sync::{Arc, Mutex as StdMutex}};
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::TcpStream,
@@ -12,7 +12,7 @@ use crate::models::AppSettings;
 
 #[derive(Default)]
 pub struct RelayAgentRegistry {
-    pub handles: Mutex<HashMap<String, RelayAgentHandle>>,
+    pub handles: StdMutex<HashMap<String, RelayAgentHandle>>,
 }
 
 pub struct RelayAgentHandle {
@@ -40,6 +40,7 @@ pub async fn start_agent(
     let control_port = settings.relay_control_port;
     let public_port = settings.relay_public_port;
     let endpoint = format!("{relay_host}:{control_port}");
+    eprintln!("relay agent connecting to {endpoint}");
 
     let stream = TcpStream::connect(&endpoint)
         .await
@@ -54,11 +55,23 @@ pub async fn start_agent(
             requested_public_port: public_port,
         },
     )
-    .await?;
+    .await
+    .context("failed to send relay register message")?;
 
-    let ack = read_message(&mut reader).await?;
+    let ack = read_message(&mut reader)
+        .await
+        .context("failed while waiting for relay register ack")?;
     match ack {
-        RelayMessage::RegisterAck { .. } => {}
+        RelayMessage::RegisterAck {
+            assigned_public_host,
+            assigned_public_port,
+            notice,
+        } => {
+            eprintln!(
+                "relay agent registered: {}:{} ({})",
+                assigned_public_host, assigned_public_port, notice
+            );
+        }
         _ => bail!("relay server did not acknowledge registration"),
     }
 
@@ -148,6 +161,7 @@ async fn handle_local_connection(
     let stream = match TcpStream::connect(&local_endpoint).await {
         Ok(stream) => stream,
         Err(error) => {
+            eprintln!("failed to connect to local endpoint {local_endpoint}: {error}");
             let _ = control_tx.send(RelayMessage::CloseConnection {
                 connection_id,
                 reason: Some(format!("failed to connect to local server: {error}")),

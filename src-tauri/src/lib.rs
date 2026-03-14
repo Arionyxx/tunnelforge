@@ -46,6 +46,10 @@ fn now_iso() -> String {
     Utc::now().to_rfc3339()
 }
 
+fn is_relay_provider(provider_key: &str) -> bool {
+    provider_key == "relay" || provider_key == "azure-relay"
+}
+
 fn push_log(runtime: &mut RuntimeState, level: LogLevel, message: impl Into<String>) {
     runtime.logs.insert(
         0,
@@ -216,7 +220,7 @@ fn list_tunnels(state: State<'_, AppState>) -> Result<Vec<TunnelRecord>, String>
 #[tauri::command]
 fn create_tunnel(draft: TunnelDraft, state: State<'_, AppState>) -> Result<TunnelRecord, String> {
     let inspection = inspection::inspect_port(draft.local_port).ok();
-    let mut tunnel = if draft.provider_key == "relay" {
+    let mut tunnel = if is_relay_provider(&draft.provider_key) {
         let settings = {
             let runtime = state.state.lock().map_err(|_| "state lock poisoned".to_string())?;
             runtime.settings.clone()
@@ -256,7 +260,7 @@ async fn start_tunnel(tunnel_id: String, state: State<'_, AppState>) -> Result<T
         runtime.tunnels.iter().find(|tunnel| tunnel.id == tunnel_id).cloned()
     };
     let tunnel = maybe_tunnel.ok_or_else(|| "Tunnel not found.".to_string())?;
-    if tunnel.provider_key == "relay" {
+    if is_relay_provider(&tunnel.provider_key) {
         start_relay_tunnel(&state, tunnel).await
     } else {
         mutate_tunnel(&state, &tunnel_id, |provider, tunnel| provider.start(tunnel), "started")
@@ -270,7 +274,7 @@ async fn stop_tunnel(tunnel_id: String, state: State<'_, AppState>) -> Result<Tu
         runtime.tunnels.iter().find(|tunnel| tunnel.id == tunnel_id).cloned()
     };
     let tunnel = maybe_tunnel.ok_or_else(|| "Tunnel not found.".to_string())?;
-    if tunnel.provider_key == "relay" {
+    if is_relay_provider(&tunnel.provider_key) {
         stop_relay_tunnel(&state, &tunnel.id)
     } else {
         mutate_tunnel(&state, &tunnel_id, |provider, tunnel| provider.stop(tunnel), "stopped")
@@ -284,7 +288,7 @@ async fn restart_tunnel(tunnel_id: String, state: State<'_, AppState>) -> Result
         runtime.tunnels.iter().find(|tunnel| tunnel.id == tunnel_id).cloned()
     };
     let tunnel = maybe_tunnel.ok_or_else(|| "Tunnel not found.".to_string())?;
-    if tunnel.provider_key == "relay" {
+    if is_relay_provider(&tunnel.provider_key) {
         let _ = stop_relay_tunnel(&state, &tunnel.id)?;
         start_relay_tunnel(&state, tunnel).await
     } else {
@@ -324,7 +328,8 @@ fn delete_tunnel(tunnel_id: String, state: State<'_, AppState>) -> Result<(), St
     if let Some(mut handle) = state
         .relay_agents
         .handles
-        .blocking_lock()
+        .lock()
+        .map_err(|_| "relay agent lock poisoned".to_string())?
         .remove(&tunnel_id)
     {
         if let Some(stop_tx) = handle.stop_tx.take() {
@@ -349,7 +354,7 @@ fn create_relay_tunnel(
     settings: AppSettings,
 ) -> Result<TunnelRecord, String> {
     if settings.relay_host.as_deref().unwrap_or("").trim().is_empty() {
-        return Err("Configure the experimental relay host in Settings before creating this tunnel.".into());
+        return Err("Configure the TunnelForge Relay host in Settings before creating this tunnel.".into());
     }
 
     let now = now_iso();
@@ -393,9 +398,23 @@ async fn start_relay_tunnel(state: &State<'_, AppState>, tunnel: TunnelRecord) -
         settings.clone(),
     )
     .await
-    .map_err(err_to_string)?;
+    .map_err(|error| {
+        let message = format!("Relay start failed: {error}");
+        eprintln!("start_relay_tunnel failed: {error:#}");
+        if let Ok(mut runtime) = state.state.lock() {
+            push_log(&mut runtime, LogLevel::Error, message.clone());
+            let _ = write_json(&state.paths.logs_path, &runtime.logs);
+        }
+        message
+    })?;
 
-    if let Some(mut existing) = state.relay_agents.handles.lock().await.insert(tunnel.id.clone(), handle) {
+    if let Some(mut existing) = state
+        .relay_agents
+        .handles
+        .lock()
+        .map_err(|_| "relay agent lock poisoned".to_string())?
+        .insert(tunnel.id.clone(), handle)
+    {
         if let Some(stop_tx) = existing.stop_tx.take() {
             let _ = stop_tx.send(());
         }
@@ -408,6 +427,7 @@ async fn start_relay_tunnel(state: &State<'_, AppState>, tunnel: TunnelRecord) -
         .iter_mut()
         .find(|entry| entry.id == tunnel.id)
         .ok_or_else(|| "Tunnel not found.".to_string())?;
+    tunnel_ref.provider_key = "relay".into();
     tunnel_ref.status = TunnelStatus::Running;
     tunnel_ref.error_message = None;
     tunnel_ref.public_hostname = settings.relay_public_host.or(settings.relay_host);
@@ -420,7 +440,7 @@ async fn start_relay_tunnel(state: &State<'_, AppState>, tunnel: TunnelRecord) -
         &mut runtime,
         LogLevel::Success,
         format!(
-            "Experimental relay tunnel started. Public endpoint: {}:{}",
+            "TunnelForge Relay started. Public endpoint: {}:{}",
             updated.public_hostname.clone().unwrap_or_else(|| "unknown-host".into()),
             updated.public_port.unwrap_or_default()
         ),
@@ -430,7 +450,13 @@ async fn start_relay_tunnel(state: &State<'_, AppState>, tunnel: TunnelRecord) -
 }
 
 fn stop_relay_tunnel(state: &State<'_, AppState>, tunnel_id: &str) -> Result<TunnelRecord, String> {
-    if let Some(mut handle) = state.relay_agents.handles.blocking_lock().remove(tunnel_id) {
+    if let Some(mut handle) = state
+        .relay_agents
+        .handles
+        .lock()
+        .map_err(|_| "relay agent lock poisoned".to_string())?
+        .remove(tunnel_id)
+    {
         if let Some(stop_tx) = handle.stop_tx.take() {
             let _ = stop_tx.send(());
         }
@@ -451,7 +477,7 @@ fn stop_relay_tunnel(state: &State<'_, AppState>, tunnel_id: &str) -> Result<Tun
         &mut runtime,
         LogLevel::Warning,
         format!(
-            "Experimental relay tunnel stopped for {}.",
+            "TunnelForge Relay stopped for {}.",
             updated.nickname.clone().unwrap_or(updated.id.clone())
         ),
     );

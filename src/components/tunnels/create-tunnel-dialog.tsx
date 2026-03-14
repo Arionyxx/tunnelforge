@@ -68,7 +68,7 @@ export function CreateTunnelDialog() {
     setError(null);
     try {
       if (providerKey === "relay" && !settings?.relayHost) {
-        setError("Configure the relay host in Settings before using the TunnelForge relay provider.");
+        setError("Configure the relay host in Settings before using the TunnelForge Relay provider.");
         setBusy(false);
         return;
       }
@@ -163,7 +163,7 @@ export function CreateTunnelDialog() {
                     TunnelForge Relay
                   </div>
                   <p className="mt-2 text-sm leading-6 text-forge-400">
-                    Uses your configured relay host and ports. Great for your own VPS setup and works fine with a domain.
+                    Uses your configured relay host and ports. Great for your own VPS setup and works nicely with a custom domain.
                   </p>
                 </button>
               </div>
@@ -269,7 +269,7 @@ export function CreateTunnelDialog() {
             </Dialog.Close>
             <Button onClick={handleCreate} disabled={busy}>
               {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-              {providerKey === "relay" ? "Create relay tunnel" : "Start with mock provider"}
+              {providerKey === "relay" ? "Create TunnelForge Relay tunnel" : "Start with mock provider"}
             </Button>
           </div>
         </Dialog.Content>

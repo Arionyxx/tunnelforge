@@ -35,7 +35,7 @@ This stack is the best fit here because it keeps the desktop app lightweight and
   - stop
   - restart
   - delete
-- Experimental real relay path:
+- Real relay proof-of-concept path:
   - separate VPS relay server binary in `relay-server`
   - shared framed TCP protocol in `relay-protocol`
   - desktop relay agent/provider in the Tauri backend for proof-of-concept public forwarding
@@ -48,7 +48,7 @@ This stack is the best fit here because it keeps the desktop app lightweight and
 
 - The relay/tunnel backend is not production-ready.
 - Public endpoints from the mock provider are simulated for UX and architecture testing only.
-- The experimental TunnelForge relay path is a single-relay proof of concept, not a secure multi-tenant production network.
+- The TunnelForge Relay path is a single-relay proof of concept, not a secure multi-tenant production network.
 - No auth, rate limiting, encryption layer, or robust multi-user isolation is implemented in the relay PoC.
 - No hosted relay infrastructure, NAT traversal, or secure transport is implemented yet.
 - Theme switching and startup behavior are present as placeholders only.
@@ -99,7 +99,7 @@ npm run test
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-## Run the experimental relay server on a VPS
+## Run TunnelForge Relay on a VPS
 
 Build the relay server:
 

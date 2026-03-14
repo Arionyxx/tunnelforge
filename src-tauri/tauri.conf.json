@@ -29,6 +29,9 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "Arionyxx",
+    "shortDescription": "TunnelForge desktop relay for Minecraft and local server sharing.",
+    "longDescription": "TunnelForge is a modern desktop relay app for sharing local game servers without router port forwarding, with a polished interface and a VPS-backed relay workflow.",
     "icon": [
       "icons/icon.ico"
     ]

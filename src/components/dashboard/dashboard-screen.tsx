@@ -4,7 +4,6 @@ import { TunnelCard } from "../tunnels/tunnel-card";
 import { ActivityPanel } from "./activity-panel";
 import { StatCard } from "./stat-card";
 import { AvatarChip } from "../ui/avatar-chip";
-import { sampleTunnels } from "../../lib/sample-data";
 import { useAppStore } from "../../state/use-app-store";
 import type { UserProfile } from "../../types/models";
 
@@ -75,13 +74,8 @@ export function DashboardScreen({ profile }: { profile: UserProfile }) {
             <div className="glass-panel rounded-[2rem] p-6">
               <h3 className="text-lg font-semibold text-white">No tunnels yet</h3>
               <p className="mt-2 max-w-xl text-sm leading-6 text-forge-400">
-                TunnelForge is ready for your first route. The preview cards below show how the control room looks once tunnels are in motion.
+                TunnelForge is ready for your first route. Create a tunnel to expose your local server through the relay and it will appear here.
               </p>
-              <div className="mt-5 space-y-4">
-                {sampleTunnels.map((tunnel) => (
-                  <TunnelCard key={tunnel.id} tunnel={tunnel} onAction={() => undefined} />
-                ))}
-              </div>
             </div>
           )}
         </section>
@@ -91,4 +85,3 @@ export function DashboardScreen({ profile }: { profile: UserProfile }) {
     </div>
   );
 }
-

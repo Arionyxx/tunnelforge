@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", Inter, system-ui, sans-serif;
+  background:
+    radial-gradient(circle at top, rgba(103, 183, 255, 0.14), transparent 28%),
+    radial-gradient(circle at 20% 20%, rgba(93, 228, 199, 0.09), transparent 22%),
+    linear-gradient(180deg, #0b1120 0%, #070b14 55%, #05070d 100%);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 1024px;
+  color: #e6eefc;
+  background-color: #070b14;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(143, 165, 199, 0.2);
+  border-radius: 999px;
+}
+
+.glass-panel {
+  background: linear-gradient(180deg, rgba(23, 34, 54, 0.92), rgba(11, 17, 32, 0.9));
+  border: 1px solid rgba(177, 198, 231, 0.08);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(20px);
+}
+
+.panel-outline {
+  border: 1px solid rgba(143, 165, 199, 0.12);
+}
+
+.status-dot {
+  display: inline-flex;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 999px;
+}
+
+.app-shell {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.015), transparent 10% 90%, rgba(255, 255, 255, 0.015)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 18%);
+}
+

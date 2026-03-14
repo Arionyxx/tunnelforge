@@ -17,7 +17,7 @@ export function CreateTunnelDialog() {
   const [nickname, setNickname] = useState("");
   const [localPort, setLocalPort] = useState("25565");
   const [region, setRegion] = useState<RelayRegion>("Eu");
-  const [providerKey, setProviderKey] = useState<"mock" | "azure-relay">("mock");
+  const [providerKey, setProviderKey] = useState<"mock" | "relay">("mock");
   const [inspection, setInspection] = useState<ProcessInspection | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +26,7 @@ export function CreateTunnelDialog() {
 
   useEffect(() => {
     if (open) {
-      setProviderKey(settings?.relayHost ? "azure-relay" : "mock");
+      setProviderKey(settings?.relayHost ? "relay" : "mock");
     }
   }, [open, settings?.relayHost]);
 
@@ -67,8 +67,8 @@ export function CreateTunnelDialog() {
     setBusy(true);
     setError(null);
     try {
-      if (providerKey === "azure-relay" && !settings?.relayHost) {
-        setError("Configure the experimental relay host in Settings before using the Azure relay provider.");
+      if (providerKey === "relay" && !settings?.relayHost) {
+        setError("Configure the relay host in Settings before using the TunnelForge relay provider.");
         setBusy(false);
         return;
       }
@@ -151,19 +151,19 @@ export function CreateTunnelDialog() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setProviderKey("azure-relay")}
+                  onClick={() => setProviderKey("relay")}
                   className={`rounded-[1.5rem] border p-4 text-left transition ${
-                    providerKey === "azure-relay"
+                    providerKey === "relay"
                       ? "border-forge-blue/40 bg-forge-blue/10"
                       : "border-white/10 bg-white/5 hover:bg-white/10"
                   }`}
                 >
                   <div className="flex items-center gap-2 text-white">
                     <ServerCog className="h-4 w-4 text-forge-blue" />
-                    Experimental Azure relay
+                    TunnelForge Relay
                   </div>
                   <p className="mt-2 text-sm leading-6 text-forge-400">
-                    Uses your configured VM IP and relay ports. No domain required for this proof of concept.
+                    Uses your configured relay host and ports. Great for your own VPS setup and works fine with a domain.
                   </p>
                 </button>
               </div>
@@ -208,7 +208,7 @@ export function CreateTunnelDialog() {
             </div>
           </div>
 
-          {providerKey === "azure-relay" ? (
+          {providerKey === "relay" ? (
             <div className="mt-4 rounded-[1.75rem] border border-forge-blue/20 bg-forge-blue/10 p-4 text-sm text-forge-200">
               Relay target: {settings?.relayHost || "not configured"}:{settings?.relayControlPort ?? 40000}
               <br />
@@ -269,7 +269,7 @@ export function CreateTunnelDialog() {
             </Dialog.Close>
             <Button onClick={handleCreate} disabled={busy}>
               {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-              {providerKey === "azure-relay" ? "Create Azure relay tunnel" : "Start with mock provider"}
+              {providerKey === "relay" ? "Create relay tunnel" : "Start with mock provider"}
             </Button>
           </div>
         </Dialog.Content>

@@ -56,7 +56,7 @@ export interface TunnelDraftInput {
   protocol: TunnelProtocol;
   localPort: number;
   region: RelayRegion;
-  providerKey: "mock" | "azure-relay";
+  providerKey: "mock" | "relay";
 }
 
 export interface ActivityLogEntry {

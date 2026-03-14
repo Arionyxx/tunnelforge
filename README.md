@@ -36,7 +36,7 @@ This stack is the best fit here because it keeps the desktop app lightweight and
   - restart
   - delete
 - Experimental real relay path:
-  - separate Azure/VPS relay server binary in `relay-server`
+  - separate VPS relay server binary in `relay-server`
   - shared framed TCP protocol in `relay-protocol`
   - desktop relay agent/provider in the Tauri backend for proof-of-concept public forwarding
 - Simulated endpoint, latency, uptime, and traffic stats for the mock provider
@@ -48,7 +48,7 @@ This stack is the best fit here because it keeps the desktop app lightweight and
 
 - The relay/tunnel backend is not production-ready.
 - Public endpoints from the mock provider are simulated for UX and architecture testing only.
-- The experimental Azure relay path is a single-relay proof of concept, not a secure multi-tenant production network.
+- The experimental TunnelForge relay path is a single-relay proof of concept, not a secure multi-tenant production network.
 - No auth, rate limiting, encryption layer, or robust multi-user isolation is implemented in the relay PoC.
 - No hosted relay infrastructure, NAT traversal, or secure transport is implemented yet.
 - Theme switching and startup behavior are present as placeholders only.
@@ -70,7 +70,7 @@ This stack is the best fit here because it keeps the desktop app lightweight and
 - `src-tauri/src/tunnel.rs` contains the provider abstraction and mock provider implementation.
 - `src-tauri/src/relay_client.rs` contains the experimental outbound relay agent used by the desktop app.
 - `src-tauri/src/lib.rs` wires stateful commands and persistence into the Tauri runtime.
-- `relay-server/src/main.rs` is the small public relay binary intended for a single Azure/VPS node.
+- `relay-server/src/main.rs` is the small public relay binary intended for a single VPS node.
 - `relay-protocol/src/lib.rs` defines the binary-framed control protocol shared by client and server.
 
 ## Run locally
@@ -99,7 +99,7 @@ npm run test
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-## Run the experimental relay server on Azure/VPS
+## Run the experimental relay server on a VPS
 
 Build the relay server:
 
@@ -128,7 +128,7 @@ Then inside the TunnelForge desktop app Settings page, fill in:
 - Public host shown to friends: same VM IP for now
 - Public Minecraft port: `25565`
 
-After that, create a tunnel with the `Experimental Azure relay` provider and start it from the dashboard.
+After that, create a tunnel with the `TunnelForge Relay` provider and start it from the dashboard.
 
 ## Notes on Windows process detection
 

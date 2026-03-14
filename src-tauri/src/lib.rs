@@ -216,7 +216,7 @@ fn list_tunnels(state: State<'_, AppState>) -> Result<Vec<TunnelRecord>, String>
 #[tauri::command]
 fn create_tunnel(draft: TunnelDraft, state: State<'_, AppState>) -> Result<TunnelRecord, String> {
     let inspection = inspection::inspect_port(draft.local_port).ok();
-    let mut tunnel = if draft.provider_key == "azure-relay" {
+    let mut tunnel = if draft.provider_key == "relay" {
         let settings = {
             let runtime = state.state.lock().map_err(|_| "state lock poisoned".to_string())?;
             runtime.settings.clone()
@@ -256,7 +256,7 @@ async fn start_tunnel(tunnel_id: String, state: State<'_, AppState>) -> Result<T
         runtime.tunnels.iter().find(|tunnel| tunnel.id == tunnel_id).cloned()
     };
     let tunnel = maybe_tunnel.ok_or_else(|| "Tunnel not found.".to_string())?;
-    if tunnel.provider_key == "azure-relay" {
+    if tunnel.provider_key == "relay" {
         start_relay_tunnel(&state, tunnel).await
     } else {
         mutate_tunnel(&state, &tunnel_id, |provider, tunnel| provider.start(tunnel), "started")
@@ -270,7 +270,7 @@ async fn stop_tunnel(tunnel_id: String, state: State<'_, AppState>) -> Result<Tu
         runtime.tunnels.iter().find(|tunnel| tunnel.id == tunnel_id).cloned()
     };
     let tunnel = maybe_tunnel.ok_or_else(|| "Tunnel not found.".to_string())?;
-    if tunnel.provider_key == "azure-relay" {
+    if tunnel.provider_key == "relay" {
         stop_relay_tunnel(&state, &tunnel.id)
     } else {
         mutate_tunnel(&state, &tunnel_id, |provider, tunnel| provider.stop(tunnel), "stopped")
@@ -284,7 +284,7 @@ async fn restart_tunnel(tunnel_id: String, state: State<'_, AppState>) -> Result
         runtime.tunnels.iter().find(|tunnel| tunnel.id == tunnel_id).cloned()
     };
     let tunnel = maybe_tunnel.ok_or_else(|| "Tunnel not found.".to_string())?;
-    if tunnel.provider_key == "azure-relay" {
+    if tunnel.provider_key == "relay" {
         let _ = stop_relay_tunnel(&state, &tunnel.id)?;
         start_relay_tunnel(&state, tunnel).await
     } else {
@@ -359,7 +359,7 @@ fn create_relay_tunnel(
         protocol: draft.protocol.clone(),
         local_port: draft.local_port,
         region: draft.region.clone(),
-        provider_key: "azure-relay".into(),
+        provider_key: "relay".into(),
         status: TunnelStatus::Stopped,
         public_hostname: settings.relay_public_host.or(settings.relay_host),
         public_port: Some(settings.relay_public_port),

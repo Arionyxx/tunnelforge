@@ -57,9 +57,9 @@ export function SettingsPanel({ profile }: { profile: UserProfile }) {
       </div>
 
       <div className="mt-6 rounded-[2rem] border border-forge-blue/20 bg-forge-blue/10 p-5">
-        <h3 className="text-lg font-semibold text-white">Experimental relay</h3>
+        <h3 className="text-lg font-semibold text-white">TunnelForge Relay</h3>
         <p className="mt-2 text-sm leading-6 text-forge-300">
-          This is the real proof-of-concept path. Point TunnelForge at your Azure VM control port and public Minecraft port. No domain is required yet; the VM IP works fine for testing.
+          This is the real proof-of-concept path. Point TunnelForge at your VPS relay control port and public Minecraft port. No domain is required, but custom domains work nicely too.
         </p>
         <div className="mt-5 grid gap-4 md:grid-cols-2">
           <label className="block">
